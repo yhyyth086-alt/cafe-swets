@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SADIM Café & Sweets | قائمة الطلبات</title>
+<style>
+:root{--bg:#f6f1ea;--card:#ffffff;--ink:#231b15;--muted:#7a6f66;--accent:#5c3d28;--gold:#c59b6d;--line:#e6ddd2;--green:#2e7d32;--hot:#b45309;--cold:#0369a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:95px}
+header{background:linear-gradient(135deg,#2c1e16,#4a3222);color:#fff;padding:24px 16px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:26px;letter-spacing:1px}
+header p{margin:6px 0 0;color:#e8d8c5;font-size:14px}
+main{max-width:920px;margin:auto;padding:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+
+/* القائمتان الرئيسيتان: الحارة والباردة */
+.main-menus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.menu-switch{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:14px 10px;font-weight:800;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.menu-switch.hot.active{background:linear-gradient(135deg,#7c2d12,#b45309);color:#fff;border-color:#b45309;box-shadow:0 6px 16px rgba(180,83,9,.22)}
+.menu-switch.cold.active{background:linear-gradient(135deg,#0c4a6e,#0284c7);color:#fff;border-color:#0284c7;box-shadow:0 6px 16px rgba(2,132,199,.22)}
+
+/* الأقسام الفرعية داخل كل قائمة */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;position:sticky;top:0;background:var(--bg);z-index:10}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:25px;padding:8px 15px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:13px;transition:.2s}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.product h3{margin:0 0 6px;font-size:16px}
+.product .cat{font-size:11px;color:var(--muted);margin-bottom:8px}
+.product .price{font-weight:800;color:var(--accent);font-size:15px;margin-bottom:10px}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;width:100%;font-size:14px}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:#ede4d8;color:var(--ink);width:auto;padding:6px 12px}
+input,select,textarea{padding:11px;border:1px solid var(--line);border-radius:12px;width:100%;margin:6px 0;font:inherit;background:#faf8f5}
+label{font-size:13px;font-weight:700;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:180px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.floating-bar{position:fixed;bottom:14px;left:14px;right:14px;max-width:890px;margin:auto;background:#2c1e16;color:#fff;padding:14px 18px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:20;cursor:pointer}
+.status-box{background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;padding:14px;border-radius:14px;margin-bottom:14px;display:none}
+.empty{text-align:center;color:var(--muted);padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>☕ SADIM Café & Sweets</h1>
+  <p>مقهى سديم • اختر قائمة المشروبات الحارة أو الباردة</p>
+</header>
+
+<main>
+  <div id="orderTracker" class="status-box"></div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label>نوع الطلب</label>
+        <select id="orderType" onchange="toggleTable()">
+          <option value="صالة">داخل الكوفي (صالة)</option>
+          <option value="سفري">سفري (Takeaway)</option>
+        </select>
+      </div>
+      <div id="tableBox">
+        <label>رقم الطاولة *</label>
+        <input id="tableNo" type="number" min="1" placeholder="مثلاً: 5">
+      </div>
+    </div>
+
+    <div id="takeawayBox" class="row" style="display:none;margin-top:8px">
+      <div>
+        <label>مكان الموقع / العنوان *</label>
+        <input id="customerLocation" type="text" placeholder="مثلاً: الحي، الشارع، أو نقطة دالة قريبة...">
+      </div>
+      <div>
+        <label>رقم الهاتف *</label>
+        <input id="customerPhone" type="tel" placeholder="مثلاً: 07700000000">
+      </div>
+    </div>
+  </div>
+
+  <!-- قوائم المشروبات الرئيسية: الحارة والباردة -->
+  <div class="main-menus">
+    <button id="btnHot" class="menu-switch hot" onclick="setMenuType('hot')">🔥 المشروبات الحارة</button>
+    <button id="btnCold" class="menu-switch cold active" onclick="setMenuType('cold')">🧊 المشروبات الباردة</button>
+  </div>
+
+  <!-- تبويبات الأقسام الفرعية داخل القائمة المختارة -->
+  <div class="tabs" id="categoryTabs"></div>
+  <div class="grid" id="menu"></div>
+
+  <div class="panel" id="cartSection" style="margin-top:20px">
+    <h3 style="margin-top:0">🛒 سلة الطلبات</h3>
+    <div id="cart"></div>
+    <label>ملاحظات إضافية للكوفي (اختياري)</label>
+    <textarea id="orderNotes" rows="2" placeholder="مثلاً: بدون سكر، ثلج قليل، حليب خالي الدسم..."></textarea>
+    <button class="btn" id="sendBtn" onclick="submitOrder()" style="margin-top:10px;background:var(--green);font-size:16px">✅ إرسال الطلب للكاشير</button>
+  </div>
+</main>
+
+<div class="floating-bar" id="floatingCart" style="display:none" onclick="document.getElementById('cartSection').scrollIntoView({behavior:'smooth'})">
+  <span id="floatCount">0 منتجات</span>
+  <strong id="floatTotal">0 د.ع • عرض السلة ↑</strong>
+</div>
+
+<script>
+const FIREBASE_URL = "https://sadim-cafe-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+const HOT_CATEGORIES = ["المشروبات الساخنة", "الحلويات والكيك"];
+
+const menuData = [
+  // المشروبات الباردة - الفرابتشينو
+  {name:"فرابتشينو كراميل", category:"الفرابتشينو", temp:"cold", price:4000},
+  {name:"موكا فرابتشينو", category:"الفرابتشينو", temp:"cold", price:4000},
+  {name:"بستاشيو فرابتشينو", category:"الفرابتشينو", temp:"cold", price:4000},
+  {name:"چوكليت وايت فرابتشينو", category:"الفرابتشينو", temp:"cold", price:4000},
+  // المشروبات الباردة - القهوة الباردة
+  {name:"آيس لاتيه", category:"القهوة الباردة", temp:"cold", price:3500},
+  {name:"آيس كراميل", category:"القهوة الباردة", temp:"cold", price:3500},
+  {name:"آيس سبانش", category:"القهوة الباردة", temp:"cold", price:3500},
+  {name:"آيس امريكانو", category:"القهوة الباردة", temp:"cold", price:3500},
+  {name:"آيس موكا", category:"القهوة الباردة", temp:"cold", price:3500},
+  {name:"آيس بستاشيو", category:"القهوة الباردة", temp:"cold", price:3500},
+  // المشروبات الباردة - الشاي المثلج
+  {name:"آيس تي ليمون", category:"الشاي المثلج", temp:"cold", price:4000},
+  {name:"آيس تي خوخ", category:"الشاي المثلج", temp:"cold", price:4000},
+  {name:"آيس تي باشن فروت", category:"الشاي المثلج", temp:"cold", price:4000},
+  // المشروبات الباردة - السموذي
+  {name:"سموذي فراولة", category:"السموذي", temp:"cold", price:3500},
+  {name:"سموذي باشن فروت", category:"السموذي", temp:"cold", price:3500},
+  {name:"سموذي خوخ", category:"السموذي", temp:"cold", price:3500},
+  {name:"سموذي بلوبيري", category:"السموذي", temp:"cold", price:3500},
+  {name:"سموذي كيوي", category:"السموذي", temp:"cold", price:3500},
+  // المشروبات الباردة - الموهيتو
+  {name:"موهيتو فراولة", category:"الموهيتو", temp:"cold", price:3500},
+  {name:"موهيتو خوخ", category:"الموهيتو", temp:"cold", price:3500},
+  {name:"موهيتو باشن فروت", category:"الموهيتو", temp:"cold", price:3500},
+  {name:"موهيتو بلوبيري", category:"الموهيتو", temp:"cold", price:3500},
+  {name:"موهيتو كيوي", category:"الموهيتو", temp:"cold", price:3500},
+  {name:"موهيتو منگا", category:"الموهيتو", temp:"cold", price:3500},
+  // المشروبات الباردة - ميلك شيك
+  {name:"ميلك شيك كراميل", category:"ميلك شيك", temp:"cold", price:4000},
+  {name:"ميلك شيك شوكلاتة", category:"ميلك شيك", temp:"cold", price:4000},
+  {name:"ميلك شيك بستاشيو", category:"ميلك شيك", temp:"cold", price:4000},
+  {name:"ميلك شيك فانيلا", category:"ميلك شيك", temp:"cold", price:4000},
+  // المشروبات الحارة - المشروبات الساخنة
+  {name:"اسبريسو دبل", category:"المشروبات الساخنة", temp:"hot", price:3000},
+  {name:"امريكانو", category:"المشروبات الساخنة", temp:"hot", price:2500},
+  {name:"قهوة تركية", category:"المشروبات الساخنة", temp:"hot", price:2000},
+  {name:"قهوة چكليتية", category:"المشروبات الساخنة", temp:"hot", price:2000},
+  {name:"كابتشينو", category:"المشروبات الساخنة", temp:"hot", price:3500},
+  {name:"شاي كرك", category:"المشروبات الساخنة", temp:"hot", price:3000},
+  {name:"هوت چوكليت", category:"المشروبات الساخنة", temp:"hot", price:3500},
+  {name:"سحلب", category:"المشروبات الساخنة", temp:"hot", price:3500},
+  {name:"لاتيه كلاسك", category:"المشروبات الساخنة", temp:"hot", price:2500},
+  {name:"لاتيه كراميل", category:"المشروبات الساخنة", temp:"hot", price:3500},
+  {name:"موكا لاتيه", category:"المشروبات الساخنة", temp:"hot", price:3500},
+  {name:"اسبانش لاتيه", category:"المشروبات الساخنة", temp:"hot", price:3500},
+  {name:"بستاشيو لاتيه", category:"المشروبات الساخنة", temp:"hot", price:3500}
+];
+
+function normalizeTemp(p){
+  if(p.temp === "hot" || p.temp === "cold") return p.temp;
+  return HOT_CATEGORIES.includes(p.category) ? "hot" : "cold";
+}
+
+let products = menuData.map(p => ({...p, temp: normalizeTemp(p)}));
+let activeMenuType = "cold";
+let activeCategory = "الكل";
+let cart = [];
+let lastOrderId = localStorage.getItem("sadim_last_order");
+
+const urlParams = new URLSearchParams(window.location.search);
+if(urlParams.get("table")) document.getElementById("tableNo").value = urlParams.get("table");
+
+function money(x){ return Number(x||0).toLocaleString("ar-IQ") + " د.ع"; }
+
+function toggleTable(){
+  const isDineIn = document.getElementById("orderType").value === "صالة";
+  document.getElementById("tableBox").style.display = isDineIn ? "block" : "none";
+  document.getElementById("takeawayBox").style.display = isDineIn ? "none" : "flex";
+}
+
+function setMenuType(type){
+  activeMenuType = type;
+  activeCategory = "الكل";
+  document.getElementById("btnHot").classList.toggle("active", type === "hot");
+  document.getElementById("btnCold").classList.toggle("active", type === "cold");
+  renderMenu();
+}
+
+async function syncProducts(){
+  try {
+    const res = await fetch(`${FIREBASE_URL}/products.json`);
+    const data = await res.json();
+    if(data && Array.isArray(data) && data.length > 0){
+      products = data.map(p => ({...p, temp: normalizeTemp(p)}));
+    }
+  } catch(e){}
+  renderMenu();
+}
+
+function renderMenu(){
+  const tempItems = products.filter(p => normalizeTemp(p) === activeMenuType && (p.stock === undefined || p.stock > 0));
+  const cats = ["الكل", ...new Set(tempItems.map(p => p.category))];
+  if(!cats.includes(activeCategory)) activeCategory = "الكل";
+
+  document.getElementById("categoryTabs").innerHTML = cats.map(c =>
+    `<button class="tab ${activeCategory===c?'active':''}" onclick="activeCategory='${c}';renderMenu()">${c}</button>`
+  ).join("");
+
+  const filtered = tempItems.filter(p => activeCategory === "الكل" || p.category === activeCategory);
+  document.getElementById("menu").innerHTML = filtered.length ? filtered.map(p => {
+    const idx = products.indexOf(p);
+    const badge = normalizeTemp(p) === "hot" ? "🔥 حار" : "🧊 بارد";
+    return `<div class="product">
+      <div>
+        <div class="cat">${badge} • ${p.category}</div>
+        <h3>${p.name}</h3>
+      </div>
+      <div>
+        <div class="price">${money(p.price)}</div>
+        <button class="btn" onclick="addCart(${idx})">+ أضف للسلة</button>
+      </div>
+    </div>`;
+  }).join("") : "<p class='empty'>لا توجد أصناف في هذا القسم حالياً</p>";
+}
+
+function addCart(i){
+  const item = cart.find(x => x.i === i);
+  item ? item.q++ : cart.push({i, q:1});
+  renderCart();
+}
+
+function cartQty(i, d){
+  const item = cart.find(x => x.i === i);
+  if(item) item.q += d;
+  cart = cart.filter(x => x.q > 0);
+  renderCart();
+}
+
+function renderCart(){
+  const cartEl = document.getElementById("cart");
+  const floatBar = document.getElementById("floatingCart");
+  if(!cart.length){
+    cartEl.innerHTML = "<p class='empty'>السلة فارغة، اختر مشروبك المفضل من القائمة</p>";
+    floatBar.style.display = "none";
+    return;
+  }
+  let total = 0, count = 0;
+  cartEl.innerHTML = cart.map(x => {
+    const p = products[x.i];
+    total += p.price * x.q;
+    count += x.q;
+    return `<div class="cart-item">
+      <div><b>${p.name}</b> <small>(${normalizeTemp(p)==='hot'?'حار':'بارد'})</small><br><small>${money(p.price * x.q)}</small></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn secondary" onclick="cartQty(${x.i},-1)">−</button>
+        <b>${x.q}</b>
+        <button class="btn secondary" onclick="cartQty(${x.i},1)">+</button>
+      </div>
+    </div>`;
+  }).join("") + `<div style="margin-top:12px;font-size:18px;text-align:left"><b>الإجمالي: ${money(total)}</b></div>`;
+
+  floatBar.style.display = "flex";
+  document.getElementById("floatCount").textContent = `${count} مشروبات في السلة`;
+  document.getElementById("floatTotal").textContent = `${money(total)} • إرسال ↑`;
+}
+
+async function submitOrder(){
+  if(!cart.length) return alert("السلة فارغة!");
+  const type = document.getElementById("orderType").value;
+  const table = type === "صالة" ? document.getElementById("tableNo").value.trim() : "سفري";
+  const location = type === "سفري" ? document.getElementById("customerLocation").value.trim() : "";
+  const phone = type === "سفري" ? document.getElementById("customerPhone").value.trim() : "";
+
+  if(type === "صالة" && !table) return alert("يرجى إدخال رقم الطاولة");
+  if(type === "سفري" && !location) return alert("يرجى إدخال مكان الموقع / العنوان");
+  if(type === "سفري" && !phone) return alert("يرجى إدخال رقم الهاتف");
+
+  const btn = document.getElementById("sendBtn");
+  btn.disabled = true; btn.textContent = "جاري الإرسال...";
+
+  const items = cart.map(x => ({
+    name: products[x.i].name,
+    temp: normalizeTemp(products[x.i]),
+    q: x.q,
+    price: products[x.i].price,
+    cost: products[x.i].cost || Math.round(products[x.i].price * 0.35)
+  }));
+
+  const order = {
+    id: Date.now(),
+    orderType: type,
+    table: table,
+    location: location,
+    phone: phone,
+    notes: document.getElementById("orderNotes").value.trim(),
+    items: items,
+    total: items.reduce((a,x) => a + x.price * x.q, 0),
+    cost: items.reduce((a,x) => a + x.cost * x.q, 0),
+    status: "جديد",
+    date: new Date().toISOString()
+  };
+
+  try {
+    const res = await fetch(`${FIREBASE_URL}/orders/${order.id}.json`, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(order)
+    });
+    if(!res.ok) throw new Error();
+    
+    localStorage.setItem("sadim_last_order", order.id);
+    lastOrderId = order.id;
+    cart = [];
+    document.getElementById("orderNotes").value = "";
+    document.getElementById("customerLocation").value = "";
+    document.getElementById("customerPhone").value = "";
+    renderCart();
+    checkOrderStatus();
+    window.scrollTo({top: 0, behavior: "smooth"});
+    alert("✅ تم إرسال طلبك بنجاح إلى كاشير SADIM Café!");
+  } catch(e){
+    alert("حدث خطأ في الاتصال، تأكد من الإنترنت وحاول مرة أخرى.");
+  }
+  btn.disabled = false; btn.textContent = "✅ إرسال الطلب للكاشير";
+}
+
+async function checkOrderStatus(){
+  if(!lastOrderId) return;
+  try {
+    const res = await fetch(`${FIREBASE_URL}/orders/${lastOrderId}.json`);
+    const o = await res.json();
+    const box = document.getElementById("orderTracker");
+    if(o && o.status !== "مكتمل"){
+      box.style.display = "block";
+      box.innerHTML = `🔔 <b>حالة طلبك الأخير (#${String(o.id).slice(-4)}):</b> <span style="font-size:16px;text-decoration:underline">${o.status}</span>`;
+    } else {
+      box.style.display = "none";
+    }
+  } catch(e){}
+}
+
+toggleTable();
+syncProducts();
+renderCart();
+setInterval(checkOrderStatus, 5000);
+</script>
+</body>
+</html>
