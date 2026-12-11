@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SADIM Café & Sweets | قائمة الطلبات</title>
+<style>
+:root{
+  --bg:#f8f4ee;
+  --card:#ffffff;
+  --ink:#241912;
+  --muted:#7d7167;
+  --accent:#3b2316;
+  --gold:#c89654;
+  --line:#eadfd3;
+  --green:#0d7a4f;
+  --soft:#f3ece3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:44px}
+
+.top-nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px}
+.top-nav-inner{max-width:940px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand-mini{display:flex;flex-direction:column}
+.brand-mini strong{font-size:16px;font-weight:900;color:var(--accent)}
+.brand-mini span{font-size:11px;color:var(--muted);font-weight:600}
+
+.pill-actions{display:flex;align-items:center;gap:8px}
+.nav-pill{border:0;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-family:inherit}
+.nav-pill.cart-pill{background:linear-gradient(135deg,#2a180e,#462919);color:#fff}
+.cart-badge{background:var(--gold);color:#fff;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.nav-pill.chat-pill{background:linear-gradient(135deg,#096b44,#108a59);color:#fff}
+.reply-dot{width:8px;height:8px;background:#fde047;border-radius:50%;display:none}
+
+.hero{background:linear-gradient(145deg,#28170e 0%,#4e311f 100%);color:#fff;padding:22px 16px 32px;text-align:center;border-bottom:3px solid var(--gold)}
+.hero h1{margin:0;font-size:23px;font-weight:900}
+.hero p{margin:5px 0 0;color:#ead9c3;font-size:13px}
+
+main{max-width:940px;margin:-18px auto 0;padding:0 12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+
+.main-menus{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.menu-switch{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 8px;font-weight:800;cursor:pointer;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.menu-switch .ico{font-size:20px}
+.menu-switch.hot.active{background:linear-gradient(135deg,#9a3412,#c2410c);color:#fff;border-color:#c2410c}
+.menu-switch.cold.active{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;border-color:#0284c7}
+.menu-switch.cake.active{background:linear-gradient(135deg,#831843,#be185d);color:#fff;border-color:#be185d}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:13px}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.menu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px}
+.product-thumb{width:74px;height:74px;border-radius:14px;object-fit:cover;background:var(--soft);border:1px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.product-info{flex:1;min-width:0}
+.product .cat{display:inline-block;background:var(--soft);color:var(--muted);font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.product h3{margin:0 0 4px;font-size:15px;font-weight:800}
+.product .price{font-weight:900;color:var(--accent);font-size:14px}
+.stock-tag{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.stock-tag.avail{background:#dcfce7;color:#166534}
+.stock-tag.low{background:#fef3c7;color:#92400e}
+.stock-tag.out{background:#fee2e2;color:#991b1b}
+.add-btn{border:0;background:var(--soft);color:var(--accent);border:1px solid #dfd2c2;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;font-size:12px}
+
+.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;width:100%;font-size:14px;font-family:inherit}
+.btn.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line);width:auto;padding:6px 12px}
+
+input,select,textarea{padding:10px 12px;border:1px solid var(--line);border-radius:12px;width:100%;margin:5px 0;font:inherit;background:#faf8f5}
+label{font-size:12px;font-weight:800;color:var(--muted);display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:160px}
+
+.status-box{background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;padding:14px;border-radius:16px;margin-bottom:14px;display:none}
+.empty{text-align:center;color:var(--muted);padding:16px;grid-column:1/-1;font-size:13px}
+
+.serve-box{background:#faf6f0;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.serve-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.serve-btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.serve-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.cart-chat-box{margin-top:14px;background:#f6fbf8;border:1px solid #c8e6d5;border-radius:16px;padding:12px}
+.cart-chat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cart-chat-header strong{font-size:14px;color:#096b44;font-weight:900}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(24,15,10,.55);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.modal-backdrop{align-items:center;padding:16px}}
+.modal-backdrop.open{display:flex}
+.modal-sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px}
+@media (min-width:640px){.modal-sheet{border-radius:24px}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.modal-header h3{margin:0;font-size:18px;font-weight:900}
+.close-btn{border:0;background:var(--soft);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.chat-messages{max-height:190px;overflow-y:auto;background:#ffffff;border:1px solid #d7ece0;border-radius:14px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.msg{padding:9px 12px;border-radius:14px;max-width:85%;font-size:13px;line-height:1.5}
+.msg.customer{background:var(--green);color:#fff;align-self:flex-start;border-bottom-right-radius:4px}
+.msg.admin{background:#f3ece3;border:1px solid var(--line);color:var(--ink);align-self:flex-end;border-bottom-left-radius:4px}
+.msg small{display:block;font-size:10px;opacity:.8;margin-top:4px}
+.msg-badge{display:inline-block;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+
+.chat-sheet{padding:0 !important;overflow:hidden !important;display:flex;flex-direction:column;max-height:86vh !important}
+.chat-top-banner{background:linear-gradient(135deg,#24140b,#3c2214);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--gold)}
+.chat-top-banner h3{margin:0;font-size:18px;font-weight:900;color:#fff}
+.chat-live-sub{display:flex;align-items:center;gap:6px;font-size:12px;color:#6ee7b7;font-weight:700;margin-top:4px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.chat-close-light{border:0;background:rgba(255,255,255,.14);color:#fff;width:36px;height:36px;border-radius:50%;font-size:19px;font-weight:800;cursor:pointer;flex-shrink:0}
+
+.chat-body-area{flex:1;background:#f8f5f1;padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;min-height:220px}
+.chat-empty-center{margin:auto;text-align:center;color:#786c63;font-size:14px;font-weight:600;padding:20px 10px}
+.chat-footer-bar{background:#ffffff;border-top:1px solid var(--line);padding:10px 14px 14px}
+.quick-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.quick-chips::-webkit-scrollbar{display:none}
+.quick-chip{border:1px solid #dfd2c3;background:#faf6f0;color:#2b1b12;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;font-family:inherit}
+
+.chat-input-row{display:flex;align-items:center;gap:8px}
+.chat-send-btn{border:0;background:linear-gradient(135deg,#086d46,#0d8a59);color:#fff;border-radius:14px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.chat-text-input{flex:1;margin:0 !important;background:#fff !important;border:1.5px solid #e2d7ca !important;border-radius:14px !important;padding:11px 14px !important}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <div class="brand-mini">
+      <strong>☕ SADIM Café</strong>
+      <span>مقهى وحلويات سديم</span>
+    </div>
+    <div class="pill-actions">
+      <button type="button" class="nav-pill cart-pill" onclick="openModal('cartModal')">
+        <span class="cart-badge" id="topCartCount">0</span>
+        <span>🛒 سلتي</span>
+      </button>
+      <button type="button" class="nav-pill chat-pill" onclick="openModal('chatModal')">
+        <span>💬 مراسلة</span>
+        <span class="reply-dot" id="replyDot"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>SADIM Café & Sweets</h1>
+  <p>اختر نوع الطلب ثم تصفح المشروبات الحارة والباردة والكيك</p>
+</header>
+
+<main>
+  <div id="orderTracker" class="status-box"></div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label>نوع الطلب</label>
+        <select id="orderType" onchange="syncServingUI()">
+          <option value="صالة">داخل الكوفي (صالة)</option>
+          <option value="سفري">سفري (Takeaway)</option>
+        </select>
+      </div>
+      <div id="tableBox">
+        <label>رقم الطاولة *</label>
+        <input id="tableNo" type="number" min="1" placeholder="مثلاً: 5" oninput="syncFieldValues('table')">
+      </div>
+    </div>
+
+    <div id="takeawayBox" class="row" style="display:none;margin-top:8px">
+      <div>
+        <label>العنوان / الموقع *</label>
+        <input id="customerLocation" type="text" placeholder="مثلاً: الحي، الشارع، أو نقطة دالة..." oninput="syncFieldValues('location')">
+      </div>
+      <div>
+        <label>رقم الهاتف *</label>
+        <input id="customerPhone" type="tel" placeholder="مثلاً: 07700000000" oninput="syncFieldValues('phone')">
+      </div>
+    </div>
+  </div>
+
+  <div class="main-menus">
+    <button type="button" id="btnHot" class="menu-switch hot" onclick="setMenuType('hot')">
+      <span class="ico">🔥</span>
+      <span>المشروبات الحارة</span>
+    </button>
+    <button type="button" id="btnCold" class="menu-switch cold active" onclick="setMenuType('cold')">
+      <span class="ico">🧊</span>
+      <span>المشروبات الباردة</span>
+    </button>
+    <button type="button" id="btnCake" class="menu-switch cake" onclick="setMenuType('cake')">
+      <span class="ico">🍰</span>
+      <span>الكيك والحلويات</span>
+    </button>
+  </div>
+
+  <div class="tabs" id="categoryTabs"></div>
+  <div class="menu-list" id="menu"></div>
+</main>
+
+<!-- نافذة المحادثة المباشرة -->
+<div class="modal-backdrop" id="chatModal" onclick="if(event.target===this) closeModal('chatModal')">
+  <div class="modal-sheet chat-sheet">
+    <div class="chat-top-banner">
+      <div>
+        <h3>مراسلة كوفي سديم <small style="font-size:11px;opacity:.75">v15</small></h3>
+        <div class="chat-live-sub">
+          <span class="live-dot"></span>
+          <span>مزامنة مباشرة مع قاعدة البيانات ولوحة الإدارة</span>
+        </div>
+      </div>
+      <button type="button" class="chat-close-light" onclick="closeModal('chatModal')" aria-label="إغلاق">×</button>
+    </div>
+
+    <div id="chatMessages" class="chat-body-area">
+      <div class="chat-empty-center">أرسل رسالتك أو طلبك ليصل مباشرة إلى لوحة الأدمن.</div>
+    </div>
+
+    <div class="chat-footer-bar">
+      <div class="quick-chips">
+        <button type="button" class="quick-chip" data-quick="تأكيد الطلب">✅ تأكيد الطلب</button>
+        <button type="button" class="quick-chip" data-quick="الاستفسار عن الأصناف">🍰 الاستفسار عن الأصناف</button>
+        <button type="button" class="quick-chip" data-quick="متى التجهيز؟">⏱️ متى التجهيز؟</button>
+        <button type="button" class="quick-chip" data-quick="ملاحظة على الطلب">📝 ملاحظة على الطلب</button>
+      </div>
+
+      <div id="chatExtraFields" style="margin-bottom:8px">
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <select id="chatServeMode" style="margin:0;padding:7px 10px;font-size:12px;border-radius:10px;width:auto;min-width:115px">
+            <option value="صالة">داخل الكوفي</option>
+            <option value="سفري">سفري</option>
+          </select>
+          <input id="chatCustomerName" type="text" style="margin:0;padding:7px 10px;font-size:12px;border-radius:10px;flex:1" placeholder="الاسم *">
+        </div>
+
+        <div id="chatDineFields" style="display:flex;gap:6px">
+          <input id="chatTableInput" type="number" min="1" style="margin:0;padding:7px 10px;font-size:12px;border-radius:10px" placeholder="رقم الطاولة *">
+        </div>
+
+        <div id="chatTakeawayFields" style="display:none;gap:6px">
+          <input id="chatPhoneInput" type="tel" style="margin:0;padding:7px 10px;font-size:12px;border-radius:10px;flex:1" placeholder="رقم الهاتف *">
+          <input id="chatLocationInput" type="text" style="margin:0;padding:7px 10px;font-size:12px;border-radius:10px;flex:1" placeholder="العنوان / الموقع *">
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <button type="button" class="chat-send-btn" id="sendMsgBtn">إرسال</button>
+        <input id="chatInput" type="text" class="chat-text-input" placeholder="اكتب رسالتك أو استفسارك...">
+      </div>
+      <div id="chatStatusNote" style="font-size:11px;color:var(--green);font-weight:700;margin-top:5px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة سلتي -->
+<div class="modal-backdrop" id="cartModal" onclick="if(event.target===this) closeModal('cartModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>🛒 سلتي</h3>
+      <button type="button" class="close-btn" onclick="closeModal('cartModal')">×</button>
+    </div>
+
+    <div id="cart"></div>
+
+    <div class="serve-box">
+      <label>🍽️ طريقة التقديم</label>
+      <div class="serve-toggle">
+        <button type="button" id="cartServeDine" class="serve-btn active" onclick="setServingType('صالة')">🪑 صالة (داخل الكوفي)</button>
+        <button type="button" id="cartServeTakeaway" class="serve-btn" onclick="setServingType('سفري')">🥡 سفري (توصيل / استلام)</button>
+      </div>
+
+      <div id="cartTableFields">
+        <label>رقم الطاولة *</label>
+        <input id="cartTableNo" type="number" min="1" placeholder="مثلاً: 5" oninput="syncFieldValues('cartTable')">
+      </div>
+
+      <div id="cartTakeawayFields" style="display:none">
+        <div class="row">
+          <div>
+            <label>العنوان / الموقع *</label>
+            <input id="cartLocation" type="text" placeholder="مثلاً: الحي، الشارع، أو نقطة دالة..." oninput="syncFieldValues('cartLocation')">
+          </div>
+          <div>
+            <label>رقم الهاتف *</label>
+            <input id="cartPhone" type="tel" placeholder="مثلاً: 07700000000" oninput="syncFieldValues('cartPhone')">
+          </div>
+        </div>
+      </div>
+
+      <label style="margin-top:8px">ملاحظات إضافية للكوفي (اختياري)</label>
+      <textarea id="orderNotes" rows="2" placeholder="مثلاً: بدون سكر، ثلج قليل، حليب خالي الدسم..."></textarea>
+
+      <button type="button" class="btn" id="sendBtn" onclick="submitOrder()" style="margin-top:10px;background:var(--green);font-size:15px">✅ إرسال الطلب للكاشير</button>
+    </div>
+
+    <div class="cart-chat-box">
+      <div class="cart-chat-header">
+        <strong>💬 محادثة مباشرة مع الكوفي</strong>
+        <span id="cartChatBadge" class="msg-badge" style="display:none"></span>
+      </div>
+      <div id="cartChatMessages" class="chat-messages">
+        <div class="empty">أهلاً بك! اكتب رسالتك وسنرد عليك بأسرع وقت.</div>
+      </div>
+      <div class="row" style="gap:6px">
+        <div style="flex:3;min-width:170px">
+          <input id="cartChatInput" type="text" placeholder="اكتب رسالتك للكوفي هنا...">
+        </div>
+        <div style="flex:1;min-width:105px">
+          <button type="button" class="btn" id="cartSendMsgBtn" style="background:var(--green);padding:10px 12px">📨 إرسال</button>
+        </div>
+      </div>
+      <div id="cartChatNote" style="font-size:11px;color:var(--green);font-weight:700;margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIREBASE_URL = "https://sadim-cafe-default-rtdb.asia-southeast1.firebasedatabase.app";
+const HOT_CATEGORIES = ["المشروبات الساخنة"];
+const CAKE_CATEGORIES = ["الكيك والحلويات", "الحلويات والكيك", "الكيك"];
+
+const menuData = [
+  {name:"فرابتشينو كراميل", category:"الفرابتشينو", temp:"cold", price:4000, img:""},
+  {name:"آيس لاتيه", category:"القهوة الباردة", temp:"cold", price:3500, img:""},
+  {name:"اسبريسو دبل", category:"المشروبات الساخنة", temp:"hot", price:3000, img:""},
+  {name:"سان سيباستيان كيك", category:"الكيك والحلويات", temp:"cake", price:4500, img:""}
+];
+
+function normalizeTemp(p){
+  if(p.temp === "hot" || p.temp === "cold" || p.temp === "cake") return p.temp;
+  if(CAKE_CATEGORIES.includes(p.category)) return "cake";
+  if(HOT_CATEGORIES.includes(p.category)) return "hot";
+  return "cold";
+}
+function getTempBadge(temp){
+  if(temp === "hot") return "🔥 حار";
+  if(temp === "cake") return "🍰 كيك وحلويات";
+  return "🧊 بارد";
+}
+function getTempShortLabel(temp){
+  if(temp === "hot") return "حار";
+  if(temp === "cake") return "كيك";
+  return "بارد";
+}
+function getDefaultIcon(temp){
+  if(temp === "hot") return "☕";
+  if(temp === "cake") return "🍰";
+  return "🥤";
+}
+
+let products = menuData.map(p => ({...p, temp: normalizeTemp(p)}));
+let activeMenuType = "cold";
+let activeCategory = "الكل";
+let cart = [];
+let sessionMessages = [];
+let lastOrderId = null;
+let chatSessionId = "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2,7);
+
+function money(x){ return Number(x||0).toLocaleString("ar-IQ") + " د.ع"; }
+
+function openModal(id){
+  document.getElementById(id).classList.add("open");
+  if(id === "chatModal"){
+    document.getElementById("replyDot").style.display = "none";
+    syncChatModeUI();
+    renderCustomerChat();
+  } else if(id === "cartModal"){
+    syncServingUI();
+updateChatLockState();
+    renderCustomerChat();
+  }
+}
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+
+function setServingType(type){
+  document.getElementById("orderType").value = type;
+  syncServingUI();
+}
+
+function syncServingUI(){
+  const type = document.getElementById("orderType").value;
+  const isDineIn = type === "صالة";
+
+  document.getElementById("tableBox").style.display = isDineIn ? "block" : "none";
+  document.getElementById("takeawayBox").style.display = isDineIn ? "none" : "flex";
+
+  document.getElementById("cartServeDine").classList.toggle("active", isDineIn);
+  document.getElementById("cartServeTakeaway").classList.toggle("active", !isDineIn);
+  document.getElementById("cartTableFields").style.display = isDineIn ? "block" : "none";
+  document.getElementById("cartTakeawayFields").style.display = isDineIn ? "none" : "block";
+
+  const chatMode = document.getElementById("chatServeMode");
+  if(chatMode){
+    chatMode.value = isDineIn ? "صالة" : "سفري";
+    syncChatModeUI();
+  }
+}
+
+function syncChatModeUI(){
+  const modeEl = document.getElementById("chatServeMode");
+  const dineBox = document.getElementById("chatDineFields");
+  const takeBox = document.getElementById("chatTakeawayFields");
+  if(!modeEl || !dineBox || !takeBox) return;
+
+  const isTakeaway = modeEl.value === "سفري";
+  dineBox.style.display = isTakeaway ? "none" : "flex";
+  takeBox.style.display = isTakeaway ? "flex" : "none";
+
+  const mainType = document.getElementById("orderType");
+  if(mainType && mainType.value !== modeEl.value){
+    mainType.value = modeEl.value;
+    syncServingUI();
+  }
+}
+
+function syncFieldValues(source){
+  if(source === "table") document.getElementById("cartTableNo").value = document.getElementById("tableNo").value;
+  if(source === "cartTable") document.getElementById("tableNo").value = document.getElementById("cartTableNo").value;
+  if(source === "location") document.getElementById("cartLocation").value = document.getElementById("customerLocation").value;
+  if(source === "cartLocation") document.getElementById("customerLocation").value = document.getElementById("cartLocation").value;
+  if(source === "phone") document.getElementById("cartPhone").value = document.getElementById("customerPhone").value;
+  if(source === "cartPhone") document.getElementById("customerPhone").value = document.getElementById("cartPhone").value;
+}
+
+function setMenuType(type){
+  activeMenuType = type;
+  activeCategory = "الكل";
+  document.getElementById("btnHot").classList.toggle("active", type === "hot");
+  document.getElementById("btnCold").classList.toggle("active", type === "cold");
+  document.getElementById("btnCake").classList.toggle("active", type === "cake");
+  renderMenu();
+}
+
+async function syncProducts(){
+  try {
+    const res = await fetch(`${FIREBASE_URL}/products.json`);
+    const data = await res.json();
+    if(data && Array.isArray(data) && data.length > 0){
+      products = data.map(p => ({...p, temp: normalizeTemp(p)}));
+    }
+  } catch(e){}
+  renderMenu();
+}
+
+function isFoodOrCakeItem(p){
+  const t = normalizeTemp(p);
+  const cat = String(p.category || "");
+  return t === "cake" || cat.includes("كيك") || cat.includes("حلويات") || cat.includes("مأكولات") || cat.includes("طعام") || cat.includes("معجنات") || cat.includes("ساندويش");
+}
+
+function getAvailabilityInfo(p){
+  const isFood = isFoodOrCakeItem(p);
+  const hasStock = p.stock !== undefined && p.stock !== null && p.stock !== "";
+  const qty = hasStock ? Number(p.stock) : null;
+
+  if(!isFood && !hasStock){
+    return { available: true, html: "" };
+  }
+
+  if(qty !== null && qty <= 0){
+    return {
+      available: false,
+      html: `<div><span class="stock-tag out">غير متوفر • عدد القطع: 0 قطعة</span></div>`
+    };
+  }
+
+  const countText = qty !== null ? ` • عدد القطع: ${qty} قطعة` : "";
+  const cls = (qty !== null && qty <= 5) ? "low" : "avail";
+  return {
+    available: true,
+    html: `<div><span class="stock-tag ${cls}">متوفر${countText}</span></div>`
+  };
+}
+
+function renderMenu(){
+  const tempItems = products.filter(p => {
+    if(normalizeTemp(p) !== activeMenuType) return false;
+    if(isFoodOrCakeItem(p)) return true;
+    return p.stock === undefined || Number(p.stock) > 0;
+  });
+
+  const cats = ["الكل", ...new Set(tempItems.map(p => p.category))];
+  if(!cats.includes(activeCategory)) activeCategory = "الكل";
+
+  document.getElementById("categoryTabs").innerHTML = cats.map(c =>
+    `<button type="button" class="tab ${activeCategory===c?'active':''}" onclick="activeCategory='${c}';renderMenu()">${c}</button>`
+  ).join("");
+
+  const filtered = tempItems.filter(p => activeCategory === "الكل" || p.category === activeCategory);
+  document.getElementById("menu").innerHTML = filtered.length ? filtered.map(p => {
+    const idx = products.indexOf(p);
+    const t = normalizeTemp(p);
+    const badge = getTempBadge(t);
+    const inCart = cart.find(x => x.i === idx);
+    const avail = getAvailabilityInfo(p);
+    const thumbHtml = p.img
+      ? `<img class="product-thumb" src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.outerHTML='<div class=product-thumb>${getDefaultIcon(t)}</div>'">`
+      : `<div class="product-thumb">${getDefaultIcon(t)}</div>`;
+    const btnHtml = avail.available
+      ? `<button type="button" class="add-btn" onclick="addCart(${idx})">${inCart ? `✓ (${inCart.q}) +` : '+ إضافة'}</button>`
+      : `<button type="button" class="add-btn" disabled style="opacity:.5;cursor:not-allowed">غير متوفر</button>`;
+    return `<div class="product" style="${avail.available ? '' : 'opacity:.78'}">
+      ${thumbHtml}
+      <div class="product-info">
+        <span class="cat">${badge} • ${p.category}</span>
+        <h3>${p.name}</h3>
+        <div class="price">${money(p.price)}</div>
+        ${avail.html}
+      </div>
+      ${btnHtml}
+    </div>`;
+  }).join("") : "<p class='empty'>لا توجد أصناف في هذا القسم حالياً</p>";
+}
+
+function addCart(i){
+  const item = cart.find(x => x.i === i);
+  item ? item.q++ : cart.push({i, q:1});
+  renderCart();
+  renderMenu();
+}
+
+function cartQty(i, d){
+  const item = cart.find(x => x.i === i);
+  if(item) item.q += d;
+  cart = cart.filter(x => x.q > 0);
+  renderCart();
+  renderMenu();
+}
+
+function renderCart(){
+  const cartEl = document.getElementById("cart");
+  const topBadge = document.getElementById("topCartCount");
+  const totalCount = cart.reduce((a, x) => a + x.q, 0);
+  topBadge.textContent = totalCount;
+
+  if(!cart.length){
+    cartEl.innerHTML = "<p class='empty'>السلة فارغة حالياً، أضف مشروبك أو كيكك المفضل من القائمة</p>";
+    return;
+  }
+  let total = 0;
+  cartEl.innerHTML = cart.map(x => {
+    const p = products[x.i];
+    total += p.price * x.q;
+    return `<div class="cart-item">
+      <div><b>${p.name}</b> <small>(${getTempShortLabel(normalizeTemp(p))})</small><br><small>${money(p.price * x.q)}</small></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn secondary" onclick="cartQty(${x.i},-1)">−</button>
+        <b>${x.q}</b>
+        <button type="button" class="btn secondary" onclick="cartQty(${x.i},1)">+</button>
+      </div>
+    </div>`;
+  }).join("") + `<div style="margin-top:12px;font-size:17px;text-align:left"><b>الإجمالي: ${money(total)}</b></div>`;
+}
+
+async function submitOrder(){
+  if(!cart.length) return alert("السلة فارغة!");
+  const type = document.getElementById("orderType").value;
+  const tableVal = (document.getElementById("cartTableNo").value || document.getElementById("tableNo").value || "").trim();
+  const locVal = (document.getElementById("cartLocation").value || document.getElementById("customerLocation").value || "").trim();
+  const phoneVal = (document.getElementById("cartPhone").value || document.getElementById("customerPhone").value || "").trim();
+
+  const table = type === "صالة" ? tableVal : "سفري";
+  const location = type === "سفري" ? locVal : "";
+  const phone = type === "سفري" ? phoneVal : "";
+
+  if(type === "صالة" && !table) return alert("يرجى إدخال رقم الطاولة أولاً");
+  if(type === "سفري" && !location) return alert("يرجى إدخال العنوان / الموقع أولاً");
+  if(type === "سفري" && !phone) return alert("يرجى إدخال رقم الهاتف أولاً");
+
+  const btn = document.getElementById("sendBtn");
+  btn.disabled = true; btn.textContent = "جاري الإرسال...";
+
+  const items = cart.map(x => ({
+    name: products[x.i].name,
+    temp: normalizeTemp(products[x.i]),
+    q: x.q,
+    price: products[x.i].price,
+    cost: products[x.i].cost || Math.round(products[x.i].price * 0.35)
+  }));
+
+  const order = {
+    id: Date.now(),
+    orderType: type,
+    table: table,
+    location: location,
+    phone: phone,
+    notes: document.getElementById("orderNotes").value.trim(),
+    items: items,
+    total: items.reduce((a,x) => a + x.price * x.q, 0),
+    cost: items.reduce((a,x) => a + x.cost * x.q, 0),
+    status: "جديد",
+    date: new Date().toISOString()
+  };
+
+  try {
+    const res = await fetch(`${FIREBASE_URL}/orders/${order.id}.json`, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(order)
+    });
+    if(!res.ok) throw new Error();
+
+    lastOrderId = String(order.id);
+    cart = [];
+    document.getElementById("orderNotes").value = "";
+    renderCart();
+    renderMenu();
+    closeModal("cartModal");
+    checkOrderStatus();
+    alert("✅ تم إرسال طلبك بنجاح إلى كاشير SADIM Café!");
+  } catch(e){
+    alert("حدث خطأ في الاتصال، تأكد من الإنترنت وحاول مرة أخرى.");
+  }
+  btn.disabled = false; btn.textContent = "✅ إرسال الطلب للكاشير";
+}
+
+async function checkOrderStatus(){
+  if(!lastOrderId) return;
+  try {
+    const res = await fetch(`${FIREBASE_URL}/orders/${lastOrderId}.json`);
+    const o = await res.json();
+    const box = document.getElementById("orderTracker");
+    if(o && o.status !== "مكتمل"){
+      box.style.display = "block";
+      box.innerHTML = `🔔 <b>حالة طلبك الأخير (#${String(o.id).slice(-4)}):</b> <span style="font-size:16px;text-decoration:underline">${o.status}</span>`;
+    } else {
+      box.style.display = "none";
+    }
+  } catch(e){}
+}
+
+function paintChatBubbles(list){
+  const modalBox = document.getElementById("chatMessages");
+  const cartBox = document.getElementById("cartChatMessages");
+  const cartBadge = document.getElementById("cartChatBadge");
+
+  if(!list.length){
+    modalBox.innerHTML = "<div class='chat-empty-center'>أرسل رسالتك أو طلبك ليصل مباشرة إلى لوحة الأدمن.</div>";
+    cartBox.innerHTML = "<div class='empty'>أهلاً بك! اكتب رسالتك وسنرد عليك بأسرع وقت.</div>";
+    return;
+  }
+
+  cartBadge.style.display = "inline-block";
+  cartBadge.textContent = `${list.length}`;
+
+  const html = list.map(m => {
+    const t = m.date ? new Date(m.date).toLocaleTimeString("ar-IQ", {hour:"2-digit", minute:"2-digit"}) : "";
+    const statusText = m.reply ? " • تم الرد" : " • تم الإرسال";
+    let itemHtml = `<div class="msg customer">${m.text}<small>${t}${statusText}</small></div>`;
+    if(m.reply){
+      itemHtml += `<div class="msg admin"><b>الكوفي:</b> ${m.reply}<small>رد الإدارة</small></div>`;
+    }
+    return itemHtml;
+  }).join("");
+
+  modalBox.innerHTML = html;
+  cartBox.innerHTML = html;
+  modalBox.scrollTop = modalBox.scrollHeight;
+  cartBox.scrollTop = cartBox.scrollHeight;
+}
+
+
+function areChatDetailsComplete(){
+  const modeSelect = document.getElementById("chatServeMode");
+  const mainModeSelect = document.getElementById("orderType");
+  const mode = (modeSelect && modeSelect.value) || (mainModeSelect && mainModeSelect.value) || "صالة";
+  const isTakeaway = mode === "سفري";
+
+  const nameVal = (document.getElementById("chatCustomerName")?.value || "").trim();
+  const tableVal = (document.getElementById("chatTableInput")?.value || document.getElementById("cartTableNo")?.value || document.getElementById("tableNo")?.value || "").trim();
+  const phoneVal = (document.getElementById("chatPhoneInput")?.value || document.getElementById("cartPhone")?.value || document.getElementById("customerPhone")?.value || "").trim();
+  const locVal = (document.getElementById("chatLocationInput")?.value || document.getElementById("cartLocation")?.value || document.getElementById("customerLocation")?.value || "").trim();
+
+  if(!nameVal) return { ok: false, reason: "اكتب اسمك أولاً لتفعيل الكتابة والإرسال", focusId: "chatCustomerName" };
+  if(!isTakeaway){
+    if(!tableVal) return { ok: false, reason: "اكتب اسمك ورقم الطاولة أولاً لتفعيل الكتابة والإرسال", focusId: "chatTableInput" };
+    return { ok: true };
+  } else {
+    if(!phoneVal || !locVal){
+      return {
+        ok: false,
+        reason: "اكتب رقم الموبايل والعنوان أولاً لتفعيل الكتابة والإرسال",
+        focusId: !phoneVal ? "chatPhoneInput" : "chatLocationInput"
+      };
+    }
+    return { ok: true };
+  }
+}
+
+function updateChatLockState(){
+  const status = areChatDetailsComplete();
+  const chatInput = document.getElementById("chatInput");
+  const cartChatInput = document.getElementById("cartChatInput");
+  const sendBtn = document.getElementById("sendMsgBtn");
+  const cartSendBtn = document.getElementById("cartSendMsgBtn");
+  const noteEl = document.getElementById("chatStatusNote");
+  const chips = document.querySelectorAll(".quick-chip");
+
+  [chatInput, cartChatInput].forEach(inp => {
+    if(!inp) return;
+    inp.readOnly = !status.ok;
+    inp.style.opacity = status.ok ? "1" : "0.65";
+    inp.placeholder = status.ok ? "اكتب رسالتك أو استفسارك..." : "أدخل بياناتك بالأعلى أولاً للكتابة...";
+  });
+
+  [sendBtn, cartSendBtn].forEach(btn => {
+    if(!btn) return;
+    btn.style.opacity = status.ok ? "1" : "0.6";
+  });
+
+  chips.forEach(ch => {
+    ch.style.opacity = status.ok ? "1" : "0.55";
+  });
+
+  if(noteEl && !status.ok){
+    noteEl.textContent = "🔒 " + status.reason;
+  } else if(noteEl && noteEl.textContent.startsWith("🔒")){
+    noteEl.textContent = "جاهز للإرسال ✓";
+  }
+}
+
+function sendCustomerMessage(origin, forcedText){
+  const lockStatus = areChatDetailsComplete();
+  updateChatLockState();
+  if(!lockStatus.ok){
+    const noteElCheck = document.getElementById(origin === "cart" ? "cartChatNote" : "chatStatusNote");
+    if(noteElCheck) noteElCheck.textContent = "⚠️ " + lockStatus.reason;
+    alert("⚠️ " + lockStatus.reason);
+    const targetEl = document.getElementById(lockStatus.focusId);
+    if(targetEl) targetEl.focus();
+    return;
+  }
+
+  const isCart = origin === "cart";
+  const input = document.getElementById(isCart ? "cartChatInput" : "chatInput");
+  const rawVal = (typeof forcedText === "string") ? forcedText : (input ? input.value : "");
+  const text = String(rawVal || "").trim();
+  if(!text) return;
+
+  const noteEl = document.getElementById(isCart ? "cartChatNote" : "chatStatusNote");
+  const mode = isCart
+    ? (document.getElementById("orderType").value || "صالة")
+    : (document.getElementById("chatServeMode").value || "صالة");
+
+  const nameVal = (document.getElementById("chatCustomerName").value || "").trim();
+  const tableVal = (document.getElementById("chatTableInput").value || document.getElementById("cartTableNo").value || document.getElementById("tableNo").value || "").trim();
+  const phoneVal = (document.getElementById("chatPhoneInput").value || document.getElementById("cartPhone").value || document.getElementById("customerPhone").value || "").trim();
+  const locVal = (document.getElementById("chatLocationInput").value || document.getElementById("cartLocation").value || document.getElementById("customerLocation").value || "").trim();
+
+  const isTakeaway = mode === "سفري";
+
+  if(!nameVal){
+    const msg = "⚠️ يرجى كتابة الاسم أولاً قبل إرسال الرسالة.";
+    if(noteEl) noteEl.textContent = msg;
+    alert(msg);
+    document.getElementById("chatCustomerName").focus();
+    return;
+  }
+
+  if(!isTakeaway){
+    if(!tableVal){
+      const msg = "⚠️ يرجى كتابة رقم الطاولة أولاً لأن الطلب داخل الكوفي.";
+      if(noteEl) noteEl.textContent = msg;
+      alert(msg);
+      document.getElementById("chatTableInput").focus();
+      return;
+    }
+  } else {
+    if(!phoneVal || !locVal){
+      const msg = "⚠️ يرجى كتابة رقم الهاتف والعنوان أولاً لأن الطلب سفري.";
+      if(noteEl) noteEl.textContent = msg;
+      alert(msg);
+      if(!phoneVal) document.getElementById("chatPhoneInput").focus();
+      else document.getElementById("chatLocationInput").focus();
+      return;
+    }
+  }
+
+  const sender = isTakeaway
+    ? `${nameVal} | سفري | هاتف: ${phoneVal} | عنوان: ${locVal}`
+    : `${nameVal} | طاولة ${tableVal}`;
+
+  const msgId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2,5);
+  const payload = {
+    id: msgId,
+    sessionId: chatSessionId,
+    sender,
+    customerName: nameVal,
+    orderType: isTakeaway ? "سفري" : "صالة",
+    table: isTakeaway ? "سفري" : tableVal,
+    phone: isTakeaway ? phoneVal : "",
+    location: isTakeaway ? locVal : "",
+    from: "customer",
+    text,
+    confirmed: false,
+    reply: "",
+    date: new Date().toISOString()
+  };
+
+  sessionMessages.push(payload);
+  if(input && typeof forcedText !== "string") input.value = "";
+  if(noteEl) noteEl.textContent = "تم الإرسال ✓";
+  paintChatBubbles(sessionMessages);
+
+  fetch(`${FIREBASE_URL}/messages/${msgId}.json`, {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
+
+async function renderCustomerChat(){
+  paintChatBubbles(sessionMessages);
+  try {
+    const res = await fetch(`${FIREBASE_URL}/messages.json`);
+    if(!res.ok) return;
+    const data = await res.json();
+    if(data && typeof data === "object"){
+      const remoteList = Object.values(data).filter(m => m && m.sessionId === chatSessionId);
+      const map = {};
+      [...sessionMessages, ...remoteList].forEach(m => { if(m && m.id) map[m.id] = m; });
+      sessionMessages = Object.values(map).sort((a,b) => String(a.id).localeCompare(String(b.id)));
+      paintChatBubbles(sessionMessages);
+    }
+  } catch(e){}
+}
+
+document.querySelectorAll(".quick-chip").forEach(function(chip){
+  chip.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    const labelText = (chip.getAttribute("data-quick") || chip.textContent || "").replace(/^[✅🍰⏱️📝]\s*/, "").trim();
+    const chatInp = document.getElementById("chatInput");
+    if(chatInp) chatInp.value = labelText;
+    sendCustomerMessage("modal", labelText);
+  });
+});
+
+document.getElementById("sendMsgBtn").addEventListener("click", function(){
+  sendCustomerMessage("modal");
+});
+document.getElementById("chatInput").addEventListener("keydown", function(e){
+  const st = areChatDetailsComplete();
+  if(!st.ok){
+    e.preventDefault();
+    updateChatLockState();
+    const el = document.getElementById(st.focusId);
+    if(el) el.focus();
+    return;
+  }
+  if(e.key === "Enter"){
+    e.preventDefault();
+    sendCustomerMessage("modal");
+  }
+});
+document.getElementById("chatInput").addEventListener("click", function(){
+  const st = areChatDetailsComplete();
+  if(!st.ok){
+    updateChatLockState();
+    const el = document.getElementById(st.focusId);
+    if(el) el.focus();
+  }
+});
+document.getElementById("cartSendMsgBtn").addEventListener("click", function(){
+  sendCustomerMessage("cart");
+});
+document.getElementById("cartChatInput").addEventListener("keydown", function(e){
+  const st = areChatDetailsComplete();
+  if(!st.ok){
+    e.preventDefault();
+    updateChatLockState();
+    const el = document.getElementById(st.focusId);
+    if(el) el.focus();
+    return;
+  }
+  if(e.key === "Enter"){
+    e.preventDefault();
+    sendCustomerMessage("cart");
+  }
+});
+document.getElementById("chatServeMode").addEventListener("change", syncChatModeUI);
+
+syncServingUI();
+syncProducts();
+renderCart();
+renderCustomerChat();
+setInterval(checkOrderStatus, 5000);
+
+["chatCustomerName", "chatTableInput", "chatPhoneInput", "chatLocationInput", "tableNo", "customerPhone", "customerLocation", "cartTableNo", "cartPhone", "cartLocation"].forEach(id => {
+  const el = document.getElementById(id);
+  if(el){
+    el.addEventListener("input", updateChatLockState);
+    el.addEventListener("change", updateChatLockState);
+  }
+});
+updateChatLockState();
+
+setInterval(renderCustomerChat, 4000);
+</script>
+</body>
+</html>
